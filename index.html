@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3ED" />
+  <title>มีเรื่องนึงอยากให้ดูหน่อย</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Mali:wght@400;500&family=Noto+Serif+Thai:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <span class="mono topbar-step" id="letter-no">01 / 04</span>
+      <button type="button" class="text-btn" id="open-editor-btn">แก้ไข</button>
+    </header>
+
+    <main class="stage">
+      <!-- Scene 1: ซองจดหมาย & ตราครั่ง -->
+      <section class="scene is-active" id="scene-1" aria-label="เปิดซองจดหมาย">
+        <div class="envelope-card">
+          <div class="envelope-flap" aria-hidden="true"></div>
+          <p class="eyebrow mono" id="from-line">จาก เรา</p>
+          <h1 class="serif-title" id="intro-title">มีเรื่องนึงอยากให้ดูหน่อย</h1>
+          <p class="intro-sub">
+            ถึง <span id="her-name-intro">เธอ</span> — ว่างๆ ลองเปิดอ่านดูนะ ไม่ยาวหรอก
+          </p>
+
+          <div class="seal-area">
+            <button
+              type="button"
+              class="seal-btn"
+              id="seal-btn"
+              aria-label="กดค้างที่ตราครั่งเพื่อเปิดซอง"
+            >
+              <svg class="seal-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="ring-bg" cx="60" cy="60" r="54" />
+                <circle class="ring-progress" id="ring-progress" cx="60" cy="60" r="54" />
+              </svg>
+              <span class="seal-core" aria-hidden="true">
+                <svg viewBox="0 0 24 24" class="seal-mark">
+                  <path
+                    d="M12 20.2c-.3 0-.6-.1-.8-.3C7 16.5 4 13.7 4 9.9 4 7.2 6.1 5 8.8 5c1.4 0 2.5.6 3.2 1.6C12.7 5.6 13.8 5 15.2 5 17.9 5 20 7.2 20 9.9c0 3.8-3 6.6-7.2 10-.2.2-.5.3-.8.3Z"
+                  />
+                </svg>
+              </span>
+            </button>
+            <p class="seal-hint" id="seal-hint">กดค้างที่ตราครั่งเพื่อเปิดซอง</p>
+            <p class="seal-percent mono" id="seal-percent">0%</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 2: การ์ดโพลารอยด์ -->
+      <section class="scene" id="scene-2" aria-label="บันทึกความทรงจำ">
+        <div class="scene-head">
+          <p class="eyebrow mono">02 — บันทึกสั้นๆ</p>
+          <h2 class="serif-title">เรื่องเล็กๆ ที่จำได้</h2>
+          <p class="scene-sub">ปัดซ้าย–ขวา หรือแตะลูกศรเพื่อดูใบถัดไป</p>
+        </div>
+
+        <div class="polaroid-viewport" id="polaroid-viewport">
+          <div class="polaroid-stack" id="polaroid-stack">
+            <article class="polaroid-card" data-index="0">
+              <span class="tape" aria-hidden="true"></span>
+              <div class="polaroid-photo" data-photo-slot="0"></div>
+              <p class="polaroid-caption" data-caption-slot="0"></p>
+              <span class="polaroid-meta mono">NO. 01</span>
+            </article>
+
+            <article class="polaroid-card" data-index="1">
+              <span class="tape tape-alt" aria-hidden="true"></span>
+              <div class="polaroid-photo" data-photo-slot="1"></div>
+              <p class="polaroid-caption" data-caption-slot="1"></p>
+              <span class="polaroid-meta mono">NO. 02</span>
+            </article>
+
+            <article class="polaroid-card" data-index="2">
+              <span class="tape" aria-hidden="true"></span>
+              <div class="polaroid-photo" data-photo-slot="2"></div>
+              <p class="polaroid-caption" data-caption-slot="2"></p>
+              <span class="polaroid-meta mono">NO. 03</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="polaroid-controls">
+          <button type="button" class="circle-btn" id="prev-card-btn" aria-label="รูปก่อนหน้า">
+            &#8592;
+          </button>
+          <div class="dots" role="tablist" aria-label="เลือกรูปโพลารอยด์">
+            <button type="button" class="dot is-active" data-dot="0" aria-label="รูปที่ 1"></button>
+            <button type="button" class="dot" data-dot="1" aria-label="รูปที่ 2"></button>
+            <button type="button" class="dot" data-dot="2" aria-label="รูปที่ 3"></button>
+          </div>
+          <button type="button" class="circle-btn" id="next-card-btn" aria-label="รูปถัดไป">
+            &#8594;
+          </button>
+        </div>
+
+        <button type="button" class="btn-primary btn-block" id="to-scene-3-btn">
+          เปิดอ่านหน้าสุดท้าย
+        </button>
+      </section>
+
+      <!-- Scene 3: บิลความรู้สึก -->
+      <section class="scene" id="scene-3" aria-label="บิลความรู้สึก">
+        <div class="receipt-paper">
+          <div class="receipt-header">
+            <p class="eyebrow mono">RECEIPT #001</p>
+            <h2 class="serif-title">บิลความรู้สึก</h2>
+            <p class="mono receipt-meta-line" id="receipt-date"></p>
+            <div class="receipt-parties">
+              <span>ผู้รับ: <strong id="receipt-to">เธอ</strong></span>
+              <span>จาก: <strong id="receipt-from">เรา</strong></span>
+            </div>
+          </div>
+
+          <hr class="hairline-dashed" />
+
+          <ul class="receipt-list">
+            <li>
+              <span>เวลาที่ได้คุยกัน</span>
+              <span class="mono">คุ้มมาก</span>
+            </li>
+            <li>
+              <span>มุกฝืดๆ ที่ยังยอมขำให้</span>
+              <span class="mono">ใจดี</span>
+            </li>
+            <li>
+              <span>ความสบายใจตอนอยู่ใกล้</span>
+              <span class="mono">ประเมินไม่ได้</span>
+            </li>
+            <li>
+              <span>รอยยิ้มเวลาอ่านแชท</span>
+              <span class="mono">แถมฟรี</span>
+            </li>
+          </ul>
+
+          <hr class="hairline-dashed" />
+
+          <div class="receipt-total">
+            <span>ยอดสุทธิ</span>
+            <span class="mono">฿0.00</span>
+          </div>
+          <p class="receipt-note">ไม่คิดเงิน แค่อยากบอกตรงๆ</p>
+
+          <div class="receipt-question">
+            <p class="eyebrow mono">คำถามสั้นๆ</p>
+            <h3 class="question-title" id="question-text">ลองคุยกันแบบจริงจังกว่านี้ดีไหม?</h3>
+            <p class="dodge-note" id="dodge-note" aria-live="polite"></p>
+          </div>
+
+          <div class="choice-arena" id="choice-arena">
+            <button type="button" class="btn-primary" id="accept-btn">โอเค ลองดูกัน</button>
+            <button type="button" class="btn-ghost btn-dodge" id="dodge-btn">ขอคิดก่อน</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 4: ตั๋วคูปอง & กล่องตอบกลับ -->
+      <section class="scene" id="scene-4" aria-label="ตั๋วคูปองพิเศษ">
+        <div class="scene-head">
+          <p class="eyebrow mono">04 — ข้อตกลงเล็กๆ</p>
+          <h2 class="serif-title">เก็บไว้ใช้ได้จริงนะ</h2>
+          <p class="scene-sub">
+            <span id="her-name-end">เธอ</span>กดจองได้เลย เดี๋ยว
+            <span id="my-name-end">เรา</span>จัดการให้เอง
+          </p>
+        </div>
+
+        <div class="coupon-list" id="coupon-list">
+          <button type="button" class="coupon" data-coupon-id="coffee" data-coupon-title="กาแฟหรือของหวานที่ชอบ">
+            <div class="coupon-main">
+              <strong class="coupon-title">กาแฟหรือของหวานที่ชอบ</strong>
+              <span class="coupon-desc">1 แก้ว หรือ 1 ชิ้น เลือกร้านได้เอง</span>
+            </div>
+            <div class="coupon-stub mono">
+              <span>#01</span>
+              <span class="coupon-stub-sub">แตะจอง</span>
+            </div>
+            <span class="coupon-stamp" aria-hidden="true">จองแล้ว</span>
+          </button>
+
+          <button type="button" class="coupon" data-coupon-id="dinner" data-coupon-title="ไปกินข้าวหรือเดินเล่น">
+            <div class="coupon-main">
+              <strong class="coupon-title">ไปกินข้าวหรือเดินเล่น</strong>
+              <span class="coupon-desc">1 มื้อ ไม่รีบ ไม่ต้องเกร็ง</span>
+            </div>
+            <div class="coupon-stub mono">
+              <span>#02</span>
+              <span class="coupon-stub-sub">แตะจอง</span>
+            </div>
+            <span class="coupon-stamp" aria-hidden="true">จองแล้ว</span>
+          </button>
+
+          <button type="button" class="coupon" data-coupon-id="listen" data-coupon-title="รับฟังเวลาเหนื่อยหรือบ่น">
+            <div class="coupon-main">
+              <strong class="coupon-title">รับฟังเวลาเหนื่อยหรือบ่น</strong>
+              <span class="coupon-desc">ทักมาได้ตลอด ไม่คิดตังค์</span>
+            </div>
+            <div class="coupon-stub mono">
+              <span>#03</span>
+              <span class="coupon-stub-sub">แตะจอง</span>
+            </div>
+            <span class="coupon-stamp" aria-hidden="true">จองแล้ว</span>
+          </button>
+        </div>
+
+        <div class="reply-box">
+          <label for="reply-input" class="field-label">อยากฝากข้อความกลับไหม</label>
+          <textarea
+            id="reply-input"
+            rows="3"
+            placeholder="พิมพ์ไว้ตรงนี้ได้เลย เช่น เลี้ยงชานมด้วยนะ..."
+          ></textarea>
+          <button type="button" class="btn-primary btn-block" id="copy-reply-btn">
+            คัดลอกข้อความตอบกลับ
+          </button>
+        </div>
+
+        <div class="end-actions">
+          <button type="button" class="text-btn" id="replay-btn">ย้อนกลับไปเปิดซองใหม่</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Sheet: ตั้งค่าแก้ไขข้อความ & รูปภาพ -->
+  <div class="sheet-backdrop" id="editor-backdrop" hidden></div>
+  <aside
+    class="bottom-sheet"
+    id="editor-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="editor-title"
+    hidden
+  >
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <h2 id="editor-title" class="sheet-title">ปรับข้อความและรูปภาพ</h2>
+      <button type="button" class="text-btn" id="close-editor-btn">ปิด</button>
+    </div>
+
+    <form id="editor-form" class="sheet-body">
+      <div class="field-grid">
+        <div class="field-group">
+          <label for="input-her-name" class="field-label">ชื่อเขา</label>
+          <input type="text" id="input-her-name" maxlength="30" placeholder="เช่น ฟ้า" />
+        </div>
+        <div class="field-group">
+          <label for="input-my-name" class="field-label">ชื่อเรา</label>
+          <input type="text" id="input-my-name" maxlength="30" placeholder="เช่น นนท์" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="input-intro-title" class="field-label">ข้อความหน้าซอง</label>
+        <input type="text" id="input-intro-title" maxlength="60" />
+      </div>
+
+      <div class="field-group">
+        <label for="input-question" class="field-label">คำถามหน้าใบเสร็จ</label>
+        <input type="text" id="input-question" maxlength="80" />
+      </div>
+
+      <hr class="hairline" />
+
+      <p class="sheet-section-title">รูปโพลารอยด์ (ใส่ URL หรืออัปโหลดจากเครื่อง)</p>
+
+      <fieldset class="polaroid-fieldset">
+        <legend class="mono">NO. 01</legend>
+        <input type="text" id="input-cap-0" maxlength="80" placeholder="คำบรรยายใบที่ 1" />
+        <input type="url" id="input-url-0" placeholder="ลิงก์รูป https://... (ถ้ามี)" />
+        <div class="file-row">
+          <label class="file-btn">
+            เลือกรูปจากเครื่อง
+            <input type="file" id="input-file-0" accept="image/*" hidden />
+          </label>
+          <button type="button" class="text-btn text-btn-muted" id="clear-img-0">ล้างรูป</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="polaroid-fieldset">
+        <legend class="mono">NO. 02</legend>
+        <input type="text" id="input-cap-1" maxlength="80" placeholder="คำบรรยายใบที่ 2" />
+        <input type="url" id="input-url-1" placeholder="ลิงก์รูป https://... (ถ้ามี)" />
+        <div class="file-row">
+          <label class="file-btn">
+            เลือกรูปจากเครื่อง
+            <input type="file" id="input-file-1" accept="image/*" hidden />
+          </label>
+          <button type="button" class="text-btn text-btn-muted" id="clear-img-1">ล้างรูป</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="polaroid-fieldset">
+        <legend class="mono">NO. 03</legend>
+        <input type="text" id="input-cap-2" maxlength="80" placeholder="คำบรรยายใบที่ 3" />
+        <input type="url" id="input-url-2" placeholder="ลิงก์รูป https://... (ถ้ามี)" />
+        <div class="file-row">
+          <label class="file-btn">
+            เลือกรูปจากเครื่อง
+            <input type="file" id="input-file-2" accept="image/*" hidden />
+          </label>
+          <button type="button" class="text-btn text-btn-muted" id="clear-img-2">ล้างรูป</button>
+        </div>
+      </fieldset>
+
+      <p class="sheet-note">
+        หมายเหตุ: ข้อความและลิงก์รูป (URL) จะแนบไปกับปุ่ม “คัดลอกลิงก์ส่งต่อ” ด้วย ส่วนรูปที่อัปโหลดจากเครื่องจะเก็บไว้ในเบราว์เซอร์เครื่องนี้สำหรับพรีวิวหรืออัดหน้าจอส่งครับ
+      </p>
+
+      <div class="sheet-actions">
+        <button type="submit" class="btn-primary btn-block">บันทึกการเปลี่ยนแปลง</button>
+        <button type="button" class="btn-ghost btn-block" id="copy-link-btn">
+          คัดลอกลิงก์ส่งต่อ
+        </button>
+        <button type="button" class="text-btn text-btn-muted" id="reset-editor-btn">
+          คืนค่าเริ่มต้น
+        </button>
+      </div>
+    </form>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
