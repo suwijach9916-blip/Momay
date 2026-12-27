@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#F7F3ED" />
-  <title>มีเรื่องนึงอยากให้ดูหน่อย</title>
+  <meta property="og:title" content="สารภาพนิดนึง" />
+  <meta property="og:description" content="ถึง โมเมย์ — ว่างๆ ลองเปิดอ่านดูนะ ไม่ยาวหรอก" />
+  <meta property="og:type" content="website" />
+  <title>สารภาพนิดนึง</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,7 +25,8 @@
   <div class="app-shell">
     <header class="topbar">
       <span class="mono topbar-step" id="letter-no">01 / 04</span>
-      <button type="button" class="text-btn" id="open-editor-btn">แก้ไข</button>
+      <!-- ลบคำว่า hidden ด้านล่างออก ถ้าต้องการเปิดปุ่มแก้ไขกลับมาใช้งาน -->
+      <button type="button" class="text-btn" id="open-editor-btn" hidden>แก้ไข</button>
     </header>
 
     <main class="stage">
@@ -30,10 +34,10 @@
       <section class="scene is-active" id="scene-1" aria-label="เปิดซองจดหมาย">
         <div class="envelope-card">
           <div class="envelope-flap" aria-hidden="true"></div>
-          <p class="eyebrow mono" id="from-line">จาก เรา</p>
-          <h1 class="serif-title" id="intro-title">มีเรื่องนึงอยากให้ดูหน่อย</h1>
+          <p class="eyebrow mono" id="from-line">จาก อาชิ</p>
+          <h1 class="serif-title" id="intro-title">สารภาพนิดนึง</h1>
           <p class="intro-sub">
-            ถึง <span id="her-name-intro">เธอ</span> — ว่างๆ ลองเปิดอ่านดูนะ ไม่ยาวหรอก
+            ถึง <span id="her-name-intro">โมเมย์</span> — ว่างๆ ลองเปิดอ่านดูนะ ไม่ยาวหรอก
           </p>
 
           <div class="seal-area">
@@ -121,13 +125,14 @@
             <h2 class="serif-title">บิลความรู้สึก</h2>
             <p class="mono receipt-meta-line" id="receipt-date"></p>
             <div class="receipt-parties">
-              <span>ผู้รับ: <strong id="receipt-to">เธอ</strong></span>
-              <span>จาก: <strong id="receipt-from">เรา</strong></span>
+              <span>ผู้รับ: <strong id="receipt-to">โมเมย์</strong></span>
+              <span>จาก: <strong id="receipt-from">อาชิ</strong></span>
             </div>
           </div>
 
           <hr class="hairline-dashed" />
 
+          <!-- แก้ไขรายการ 4 บรรทัดในหน้าบิลได้ตรงนี้ -->
           <ul class="receipt-list">
             <li>
               <span>เวลาที่ได้คุยกัน</span>
@@ -157,7 +162,7 @@
 
           <div class="receipt-question">
             <p class="eyebrow mono">คำถามสั้นๆ</p>
-            <h3 class="question-title" id="question-text">ลองคุยกันแบบจริงจังกว่านี้ดีไหม?</h3>
+            <h3 class="question-title" id="question-text">อยากรู้จักกับพี่ให้มากขึ้นไหม?</h3>
             <p class="dodge-note" id="dodge-note" aria-live="polite"></p>
           </div>
 
@@ -174,8 +179,7 @@
           <p class="eyebrow mono">04 — ข้อตกลงเล็กๆ</p>
           <h2 class="serif-title">เก็บไว้ใช้ได้จริงนะ</h2>
           <p class="scene-sub">
-            <span id="her-name-end">เธอ</span>กดจองได้เลย เดี๋ยว
-            <span id="my-name-end">เรา</span>จัดการให้เอง
+            <span id="her-name-end">โมเมย์</span>กดจองได้เลย เดี๋ยว<span id="my-name-end">อาชิ</span>จัดการให้เอง
           </p>
         </div>
 
@@ -256,11 +260,11 @@
       <div class="field-grid">
         <div class="field-group">
           <label for="input-her-name" class="field-label">ชื่อเขา</label>
-          <input type="text" id="input-her-name" maxlength="30" placeholder="เช่น ฟ้า" />
+          <input type="text" id="input-her-name" maxlength="30" placeholder="เช่น โมเมย์" />
         </div>
         <div class="field-group">
           <label for="input-my-name" class="field-label">ชื่อเรา</label>
-          <input type="text" id="input-my-name" maxlength="30" placeholder="เช่น นนท์" />
+          <input type="text" id="input-my-name" maxlength="30" placeholder="เช่น อาชิ" />
         </div>
       </div>
 

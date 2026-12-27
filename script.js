@@ -1,25 +1,24 @@
 'use strict';
 
-const STORAGE_KEY = 'minimal_letter_state_v1';
-const RING_CIRCUMFERENCE = 2 * Math.PI * 54; // 339.292
+const STORAGE_KEY = 'minimal_letter_momay_v2';
+const RING_CIRCUMFERENCE = 2 * Math.PI * 54;
 const HOLD_DURATION_MS = 1550;
 
 const DEFAULT_CONFIG = {
-  herName: 'เธอ',
-  myName: 'เรา',
-  introTitle: 'มีเรื่องนึงอยากให้ดูหน่อย',
-  question: 'ลองคุยกันแบบจริงจังกว่านี้ดีไหม?',
+  herName: 'โมเมย์',
+  myName: 'อาชิ',
+  introTitle: 'สารภาพนิดนึง',
+  question: 'อยากรู้จักกับพี่ให้มากขึ้นไหม?',
   captions: [
-    'วันนั้นที่คุยกันเพลินจนลืมดูเวลา',
-    'ไม่รู้ทำไมเวลาเห็นแจ้งเตือนจากเธอ ชอบเผลอยิ้มทุกที',
-    'เลยอยากเก็บช่วงเวลาธรรมดาๆ แบบนี้ไว้นานหน่อย',
+    'วันนั้นที่เจอกันในห้อง ยอมรับว่าเผลอมองไปหลายรอบเลย555',
+    'ไม่ได้คุยเก่งนะ แต่ถ้าเป็นโมเมย์จะพยายามหาเรื่องคุย',
+    'ถือว่าใบนี้เป็นใบจีบของวันนี้น้าค่า',
   ],
   imageUrls: ['', '', ''],
   uploadedImages: ['', '', ''],
 };
 
 const FALLBACK_SVGS = [
-  // 1: กาแฟสองแก้วกับแสงแดดเช้า
   `<svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ภาพแก้วกาแฟสองแก้วบนโต๊ะ">
     <rect width="400" height="320" fill="#EFE6DA"/>
     <circle cx="318" cy="74" r="38" fill="#E3C7B8"/>
@@ -35,7 +34,6 @@ const FALLBACK_SVGS = [
     <path d="M136 154 Q130 140 138 128 M152 152 Q146 138 154 126" fill="none" stroke="#8C7A6F" stroke-width="2" stroke-linecap="round"/>
     <path d="M248 164 Q243 152 250 142 M262 162 Q257 150 264 140" fill="none" stroke="#8C7A6F" stroke-width="2" stroke-linecap="round"/>
   </svg>`,
-  // 2: พระจันทร์เสี้ยวกับแสงไฟกลางคืน
   `<svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ภาพท้องฟ้ายามค่ำและพระจันทร์เสี้ยว">
     <rect width="400" height="320" fill="#E8E4DF"/>
     <circle cx="118" cy="96" r="34" fill="#D9B7A8"/>
@@ -51,7 +49,6 @@ const FALLBACK_SVGS = [
     <circle cx="273" cy="158" r="4" fill="#B85D66" fill-opacity="0.45"/>
     <circle cx="291" cy="158" r="4" fill="#B85D66" fill-opacity="0.28"/>
   </svg>`,
-  // 3: สมุดบันทึกกับใบไม้ริมหน้าต่าง
   `<svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ภาพสมุดบันทึกและกิ่งไม้ข้างหน้าต่าง">
     <rect width="400" height="320" fill="#ECE6DC"/>
     <rect x="46" y="34" width="124" height="154" rx="3" fill="#F9F4EE" stroke="#9D8E82" stroke-width="1.8"/>
@@ -78,13 +75,11 @@ const DODGE_MESSAGES = [
 ];
 
 let config = loadInitialConfig();
-let currentScene = 1;
 let activeCard = 0;
 let dodgeCount = 0;
 let toastTimer = null;
 let pendingUploads = ['', '', ''];
 
-// DOM References
 const scenes = [1, 2, 3, 4].map((n) => document.getElementById(`scene-${n}`));
 const letterNoEl = document.getElementById('letter-no');
 const sealBtn = document.getElementById('seal-btn');
@@ -118,7 +113,6 @@ const copyLinkBtn = document.getElementById('copy-link-btn');
 const resetEditorBtn = document.getElementById('reset-editor-btn');
 const toastEl = document.getElementById('toast');
 
-/* ---------- Utils ---------- */
 function sanitizeImageUrl(url) {
   if (typeof url !== 'string') return '';
   const trimmed = url.trim();
@@ -173,25 +167,20 @@ function normalizeConfig(raw) {
 }
 
 function loadInitialConfig() {
-  // 1) อ่านจาก URL hash ถ้ามีลิงก์ส่งต่อ
   const hash = window.location.hash;
   if (hash.startsWith('#data=')) {
     try {
-      const parsed = decodeShareData(hash.slice(6));
-      return normalizeConfig(parsed);
+      return normalizeConfig(decodeShareData(hash.slice(6)));
     } catch {
-      // ถ้าข้อมูลลิงก์เสีย ใช้ค่าในเครื่องหรือค่าเริ่มต้น
+      // ignore invalid link payload
     }
   }
-
-  // 2) อ่านจาก localStorage
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) return normalizeConfig(JSON.parse(saved));
   } catch {
     // ignore storage errors
   }
-
   return normalizeConfig(DEFAULT_CONFIG);
 }
 
@@ -231,7 +220,6 @@ async function copyText(text, successMsg) {
   }
 }
 
-/* ---------- Rendering ---------- */
 function formatThaiDate() {
   try {
     return new Intl.DateTimeFormat('th-TH', {
@@ -281,22 +269,17 @@ function renderConfig() {
 }
 
 function goToScene(num) {
-  currentScene = num;
   scenes.forEach((sec, idx) => {
     sec.classList.toggle('is-active', idx + 1 === num);
   });
   letterNoEl.textContent = `0${num} / 04`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  if (num === 3) {
-    resetDodgeButton();
-  }
-  if (num === 4) {
-    launchConfetti();
-  }
+  if (num === 3) resetDodgeButton();
+  if (num === 4) launchConfetti();
 }
 
-/* ---------- Scene 1: Press-and-Hold Wax Seal ---------- */
+// Scene 1: Press-and-Hold Wax Seal
 let holdRaf = null;
 let holdStartTime = 0;
 let holding = false;
@@ -304,15 +287,13 @@ let holdDone = false;
 
 function updateRing(progress) {
   const clamped = Math.max(0, Math.min(1, progress));
-  const offset = RING_CIRCUMFERENCE * (1 - clamped);
-  ringProgress.style.strokeDashoffset = `${offset}`;
+  ringProgress.style.strokeDashoffset = `${RING_CIRCUMFERENCE * (1 - clamped)}`;
   sealPercent.textContent = `${Math.round(clamped * 100)}%`;
 }
 
 function stepHold(now) {
   if (!holding || holdDone) return;
-  const elapsed = now - holdStartTime;
-  const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+  const progress = Math.min(1, (now - holdStartTime) / HOLD_DURATION_MS);
   updateRing(progress);
 
   if (progress >= 0.45 && progress < 1) {
@@ -339,7 +320,7 @@ function startHold(e) {
     try {
       sealBtn.setPointerCapture(e.pointerId);
     } catch {
-      // ignore if capture not supported
+      // ignore
     }
   }
   holding = true;
@@ -371,17 +352,14 @@ sealBtn.addEventListener('keydown', (e) => {
   }
 });
 sealBtn.addEventListener('keyup', (e) => {
-  if (e.code === 'Space' || e.code === 'Enter') {
-    stopHold();
-  }
+  if (e.code === 'Space' || e.code === 'Enter') stopHold();
 });
 
-/* ---------- Scene 2: Polaroid Swipe Stack ---------- */
+// Scene 2: Polaroid Swipe Stack
 function renderCardPositions() {
   const total = polaroidCards.length;
   polaroidCards.forEach((card, idx) => {
-    const pos = (idx - activeCard + total) % total;
-    card.dataset.pos = String(pos);
+    card.dataset.pos = String((idx - activeCard + total) % total);
     card.style.removeProperty('--drag-x');
     card.style.removeProperty('--drag-r');
   });
@@ -391,8 +369,7 @@ function renderCardPositions() {
 }
 
 function changeCard(delta) {
-  const total = polaroidCards.length;
-  activeCard = (activeCard + delta + total) % total;
+  activeCard = (activeCard + delta + polaroidCards.length) % polaroidCards.length;
   renderCardPositions();
 }
 
@@ -440,13 +417,10 @@ polaroidViewport.addEventListener('pointermove', (e) => {
 function endDrag(e) {
   if (e.pointerId !== dragPointerId || !draggingCard) return;
   draggingCard.classList.remove('is-dragging');
-  if (dragDeltaX < -58) {
-    changeCard(1);
-  } else if (dragDeltaX > 58) {
-    changeCard(-1);
-  } else {
-    renderCardPositions();
-  }
+  if (dragDeltaX < -58) changeCard(1);
+  else if (dragDeltaX > 58) changeCard(-1);
+  else renderCardPositions();
+
   dragPointerId = null;
   draggingCard = null;
   dragDeltaX = 0;
@@ -456,7 +430,7 @@ polaroidViewport.addEventListener('pointerup', endDrag);
 polaroidViewport.addEventListener('pointercancel', endDrag);
 toScene3Btn.addEventListener('click', () => goToScene(3));
 
-/* ---------- Scene 3: Receipt Dodge Button ---------- */
+// Scene 3: Receipt Dodge Button
 function resetDodgeButton() {
   dodgeCount = 0;
   dodgeBtn.classList.remove('is-dodging');
@@ -517,12 +491,11 @@ acceptBtn.addEventListener('click', () => {
   goToScene(4);
 });
 
-/* ---------- Scene 4: Coupons, Reply & Subtle Confetti ---------- */
+// Scene 4: Coupons, Reply & Confetti
 coupons.forEach((btn) => {
   btn.addEventListener('click', () => {
     const claimed = btn.classList.toggle('is-claimed');
-    const stubSub = btn.querySelector('.coupon-stub-sub');
-    stubSub.textContent = claimed ? 'จองแล้ว' : 'แตะจอง';
+    btn.querySelector('.coupon-stub-sub').textContent = claimed ? 'จองแล้ว' : 'แตะจอง';
     if (claimed && navigator.vibrate) navigator.vibrate(15);
   });
 });
@@ -533,7 +506,7 @@ copyReplyBtn.addEventListener('click', () => {
     .map((c) => `- ${c.dataset.couponTitle}`);
   const note = replyInput.value.trim();
 
-  const lines = [`โอเค ตกลงแล้วนะ (${config.myName})`];
+  const lines = [`ถึง${config.myName} — โอเค ลองดูกันนะ (จาก${config.herName})`];
   if (claimedTitles.length > 0) {
     lines.push('', 'คูปองที่จองไว้:', ...claimedTitles);
   }
@@ -601,16 +574,13 @@ function launchConfetti() {
       ctx.restore();
     });
 
-    if (elapsed < 3450) {
-      requestAnimationFrame(frame);
-    } else {
-      ctx.clearRect(0, 0, width, height);
-    }
+    if (elapsed < 3450) requestAnimationFrame(frame);
+    else ctx.clearRect(0, 0, width, height);
   }
   requestAnimationFrame(frame);
 }
 
-/* ---------- Bottom Sheet Editor ---------- */
+// Bottom Sheet Editor
 function fillEditorInputs() {
   document.getElementById('input-her-name').value = config.herName;
   document.getElementById('input-my-name').value = config.myName;
@@ -662,8 +632,7 @@ function compressImageFile(file) {
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
         resolve(canvas.toDataURL('image/jpeg', 0.82));
       };
       img.src = reader.result;
@@ -732,8 +701,7 @@ copyLinkBtn.addEventListener('click', () => {
     imageUrls: config.imageUrls,
   };
   const baseUrl = window.location.href.split('#')[0];
-  const shareUrl = `${baseUrl}#data=${encodeShareData(sharePayload)}`;
-  copyText(shareUrl, 'คัดลอกลิงก์ส่งต่อแล้ว');
+  copyText(`${baseUrl}#data=${encodeShareData(sharePayload)}`, 'คัดลอกลิงก์ส่งต่อแล้ว');
 });
 
 resetEditorBtn.addEventListener('click', () => {
@@ -750,7 +718,6 @@ resetEditorBtn.addEventListener('click', () => {
   showToast('คืนค่าเริ่มต้นเรียบร้อย');
 });
 
-/* ---------- Init ---------- */
 renderConfig();
 renderCardPositions();
 updateRing(0);

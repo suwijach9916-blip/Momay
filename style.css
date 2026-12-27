@@ -26,6 +26,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -796,7 +800,7 @@ input[type="url"],
 textarea {
   width: 100%;
   font-family: var(--font-sans);
-  font-size: 16px; /* ป้องกัน iPhone Safari ซูมอัตโนมัติ */
+  font-size: 16px;
   line-height: 1.45;
   color: var(--ink);
   background: var(--bg-paper);
@@ -984,7 +988,6 @@ textarea {
   transform: translate(-50%, 0);
 }
 
-/* Accessibility: reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
